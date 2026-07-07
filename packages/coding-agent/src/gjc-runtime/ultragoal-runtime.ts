@@ -113,7 +113,8 @@ const ACCEPTED_PROOF_STATUSES = new Set([COVERED_STATUS, "passed", "verified"]);
 const MIN_SUBSTANTIVE_EVIDENCE_WORDS = 5;
 const MIN_SUBSTANTIVE_EVIDENCE_CHARS = 32;
 
-const GJC_GOAL_SNAPSHOT_MAX_AGE_MILLISECONDS = 10 * 60 * 1000;
+const GJC_GOAL_SNAPSHOT_MAX_AGE_MINUTES = 10;
+const GJC_GOAL_SNAPSHOT_MAX_AGE_MILLISECONDS = GJC_GOAL_SNAPSHOT_MAX_AGE_MINUTES * 60 * 1000;
 const GJC_GOAL_SNAPSHOT_MAX_FUTURE_SKEW_MILLISECONDS = 60 * 1000;
 
 const SCHEDULABLE_STATUSES = new Set<UltragoalGoalStatus>(["pending", "active", "failed"]);
@@ -1125,7 +1126,9 @@ async function readGjcGoalSnapshot(input: {
 		);
 	const nowMilliseconds = Date.now();
 	if (updatedAt < nowMilliseconds - GJC_GOAL_SNAPSHOT_MAX_AGE_MILLISECONDS) {
-		throw new Error(`${input.errorPrefix} require a fresh --gjc-goal-json snapshot`);
+		throw new Error(
+			`${input.errorPrefix} require a fresh --gjc-goal-json snapshot: goal snapshot is older than ${GJC_GOAL_SNAPSHOT_MAX_AGE_MINUTES} minutes; rerun goal({"op":"get"}) immediately before checkpointing and pass that JSON or path with --gjc-goal-json`,
+		);
 	}
 	if (updatedAt > nowMilliseconds + GJC_GOAL_SNAPSHOT_MAX_FUTURE_SKEW_MILLISECONDS) {
 		throw new Error(`${input.errorPrefix} require --gjc-goal-json goal.updatedAt that is not from the future`);

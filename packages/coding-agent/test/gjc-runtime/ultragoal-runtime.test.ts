@@ -1508,6 +1508,8 @@ describe("native GJC ultragoal runtime", () => {
 		expect(staleStatus.stderr).toContain("goal.status to be active");
 		expect(staleSnapshot.status).toBe(1);
 		expect(staleSnapshot.stderr).toContain("fresh");
+		expect(staleSnapshot.stderr).toContain("goal snapshot is older than 10 minutes");
+		expect(staleSnapshot.stderr).toContain('goal({"op":"get"})');
 		expect(await Bun.file(path.join(root, ".gjc", "ultragoal", "goals.json")).text()).toBe(beforeGoals);
 		expect(await Bun.file(path.join(root, ".gjc", "ultragoal", "ledger.jsonl")).text()).toBe(beforeLedger);
 	});
